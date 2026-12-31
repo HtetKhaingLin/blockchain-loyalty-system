@@ -1,16 +1,34 @@
 # Blockchain Loyalty System
 
-**Htet Khaing Lin** · Contract-oriented Programming with Solidity · Remix IDE
+**Htet Khaing Lin** · Solidity · Remix IDE · 7 unit tests passed in Remix
 
-I built a loyalty contract using Coffee Shop Coin (CSC) for a coffee shop where customers can share points. The accounting question was simple. If Alice gives Bob the last 10 points he needs for a coffee, how many points should the shop still owe its customers?
+What if a friend could send you the last 10 points you needed for a free coffee?
+
+I built **Coffee Shop Coin (CSC)**, a Solidity smart contract that lets coffee shop customers earn, share and redeem loyalty points. The key design challenge was keeping the shop’s total outstanding points accurate when customers share them.
+
+I developed this prototype during **International Week at Prague University of Economics and Business (VŠE)** as part of *Contract-oriented Programming with Solidity*, taught by **Prof. Dr.-Ing. Tobias Fertig** from Technische Hochschule Würzburg-Schweinfurt (THWS).
+
+[Read the contract](contracts/Coffeepoint.sol) · [View the interface](contracts/ICoffeepoint.sol) · [Review the tests](tests/Coffeepoint_test.sol) · [Try the simulator](#follow-the-points)
+
+## How the smart contract works
+
+The shop owner records a purchase. Before issuing points, the contract checks whether the award would push that customer above 150 CSC for the day. Once points are in the customer’s account, the customer can transfer them to someone else or redeem them for a reward.
+
+<a href="docs/Blockchain-Loyalty-System-Flowchart.png"><img src="docs/Blockchain-Loyalty-System-Flowchart.png" width="640" alt="The contract rejects awards above the daily cap. Valid awards increase supply, transfers preserve supply, and redemptions reduce supply."></a>
+
+| Action | Contract event | Effect on total supply |
+|---|---|---|
+| Owner awards points | `PointsEarned` | Increases by the award |
+| Customer shares points | `PointsTransferred` | Unchanged |
+| Customer redeems a reward | `RewardRedeemed` | Decreases by the reward cost |
+
+An external application can use these events to reconstruct transaction history.
+
+## Follow the points
 
 ![Three combo sets give Bob 90 CSC. Alice earns 10 CSC and sends them to Bob. Bob redeems all 100 CSC for coffee, leaving zero outstanding.](ledger.svg)
 
-**[Try the simulator](index.html)** · [Read the contract](contracts/Coffeepoint.sol) · [Review the tests](tests/Coffeepoint_test.sol) · [View the interface](contracts/ICoffeepoint.sol)
-
-Download the repository, extract it and open `index.html` in a browser. The simulator is a separate JavaScript illustration of the rules. It keeps two sample accounts in memory and makes no blockchain transactions.
-
-## Follow the points
+Download the repository, extract it and open [`index.html`](index.html) in a browser. The JavaScript simulator keeps two sample accounts in memory and makes no blockchain transactions.
 
 Start with Bob selected. Award him three combo sets, switch to Alice, award one espresso and send Bob 10 CSC. Switch back to Bob and redeem a coffee.
 
@@ -20,8 +38,6 @@ Start with Bob selected. Award him three combo sets, switch to Alice, award one 
 | Alice buys an espresso | 10 | 90 | 100 |
 | Alice sends Bob 10 CSC | 0 | 100 | 100 |
 | Bob redeems a coffee | 0 | 0 | 0 |
-
-Only the shop owner can issue points. Issuing increases `totalSupply`, sharing changes two balances, and redemption removes points from circulation. The contract emits an event for each of these actions so an external application can reconstruct the transaction history.
 
 ## Business rules
 
@@ -34,7 +50,7 @@ Only the shop owner can issue points. Issuing increases `totalSupply`, sharing c
 
 **Why track earnings separately from balances?** A customer who earns 150 CSC and spends them all has a zero balance but has already reached the daily limit. The contract stores earnings by address and UTC day in `earnedPerDay`. Spending or sending points cannot reopen the allowance. Incoming transfers do not count as purchases.
 
-The deployer becomes the owner. Only that account can award points or hand control to another nonzero address. Customers can transfer positive whole amounts up to their balance. The simulator uses a fixed 10 CSC transfer for the example.
+The deployer is the first owner. Only the current owner can award points or hand control to another nonzero address. Customers can transfer positive whole amounts up to their balance. The simulator uses a fixed 10 CSC transfer for the example.
 
 ## Testing in Remix
 
