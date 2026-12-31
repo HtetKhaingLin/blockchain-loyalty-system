@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="232" viewBox="0 0 1000 232">
+<rect width="1000" height="232" rx="18" fill="#173f35"/>
+<g font-family="Arial,sans-serif" fill="#fff9e9">
+<text x="32" y="39" font-size="16" letter-spacing="3" fill="#efc693">BLOCKCHAIN LOYALTY SYSTEM   /   OUTSTANDING POINTS</text>
+<g transform="translate(32 0)">
+<text y="90" font-size="21">Bob earns 90</text><text y="155" font-size="52" font-family="Georgia,serif">90 <tspan font-size="20">CSC</tspan></text>
+<text y="199" font-size="17" fill="#efc693">+90 issued</text><path d="M197 138h28l-8 -8m8 8-8 8" stroke="#efc693" stroke-width="2" fill="none"/></g><g transform="translate(277 0)">
+<text y="90" font-size="21">Alice earns 10</text><text y="155" font-size="52" font-family="Georgia,serif">100 <tspan font-size="20">CSC</tspan></text>
+<text y="199" font-size="17" fill="#efc693">+10 issued</text><path d="M197 138h28l-8 -8m8 8-8 8" stroke="#efc693" stroke-width="2" fill="none"/></g><g transform="translate(522 0)">
+<text y="90" font-size="21">Alice sends Bob 10</text><text y="155" font-size="52" font-family="Georgia,serif">100 <tspan font-size="20">CSC</tspan></text>
+<text y="199" font-size="17" fill="#efc693">Supply unchanged</text><path d="M197 138h28l-8 -8m8 8-8 8" stroke="#efc693" stroke-width="2" fill="none"/></g><g transform="translate(767 0)">
+<text y="90" font-size="21">Bob gets a coffee</text><text y="155" font-size="52" font-family="Georgia,serif">0 <tspan font-size="20">CSC</tspan></text>
+<text y="199" font-size="17" fill="#efc693">100 redeemed</text></g></g></svg>

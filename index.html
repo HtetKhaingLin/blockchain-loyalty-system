@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockchain Loyalty System · Loyalty simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:4vw;background:#f6f1e7;color:#233c34;font:16px/1.5 system-ui}
+header,.row,button,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{font: bold 12px monospace;letter-spacing:1px;text-transform:uppercase}
+h1{font:normal clamp(38px,6vw,72px) Georgia;margin:30px 0 10px;letter-spacing:-.04em}
+h2{font:normal 25px Georgia;margin:24px 0 12px}
+main{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin:26px 0}
+section,aside{padding:24px;border-radius:16px;background:#fffdf8}
+aside{background:#173f35;color:#fff9e9}
+button,select{cursor:pointer;background:transparent;color:inherit;font:inherit;border:1px solid #c9c6b8;border-radius:8px;padding:10px}
+button{width:100%;margin:6px 0}button:hover,select:hover{background:#e8e4d6}header button{width:auto;text-transform:uppercase}
+b{color:#964523}strong{font:52px Georgia}progress{width:100%;accent-color:#994a24}
+ol{font:14px/1.6 monospace;padding:0;list-style:none}li{border-top:1px dashed #7c998d;padding:9px 0}
+#status{background:#f1d8ae;color:#412d1f;padding:12px;border-radius:8px}
+small{display:block}footer{flex-wrap:wrap} @media(max-width:700px){main{grid-template-columns:1fr}section,aside{padding:16px}}
+</style>
+<header>CSC &nbsp; / &nbsp; Loyalty simulator<button id="reset">Reset</button></header>
+<h1>Blockchain Loyalty System</h1>
+Earn Coffee Shop Coin (CSC) with each purchase. Try three combo sets and an espresso, then redeem a coffee. This simulation runs locally without a wallet.
+<main><section>
+<div class="row"><label for="who">Customer</label><select id="who"><option>Alice</option><option>Bob</option></select></div>
+<p id="status" role="status"></p>
+<small id="meter"></small><progress aria-label="Daily points earned" max="150" id="bar"></progress>
+<h2>Shop owner · Award points</h2>
+<button data-action="Espresso">Espresso <b>+10</b></button>
+<button data-action="Latte">Latte <b>+15</b></button>
+<button data-action="Dessert">Dessert <b>+15</b></button>
+<button data-action="Combo">Combo set <b>+30</b></button>
+<h2>Customer · Use points</h2>
+<button data-action="Coffee reward">Free coffee <b>−100</b></button>
+<button data-action="Dessert reward">Free dessert <b>−150</b></button>
+<button data-action="Share" id="share"></button>
+<button data-action="Next day">Advance one day →</button>
+</section>
+<aside><div class="row">Outstanding CSC <span id="day"></span></div>
+<strong id="total"></strong>
+<div class="row" id="balances"></div>
+<h2>Transaction history</h2>
+<small>Latest first · Amounts in CSC</small><ol id="log"></ol></aside></main>
+<footer>Htet Khaing Lin <span>Solidity project / Offline simulation</span></footer>
+<script>
+const el=id=>document.getElementById(id);
+const values={Espresso:10,Latte:15,Dessert:15,Combo:30,'Coffee reward':-100,'Dessert reward':-150};
+function initial(){return {day:1,b:[0,0],earned:[0,0],log:[]}}
+function act(s,i,a){
+ const name=['Alice','Bob'],v=values[a];
+ let note=name[i]+' · '+a;
+ if(a==='Next day'){s.day++;s.earned=[0,0];note='New daily allowance'}
+ else if(a==='Share'){
+  if(s.b[i]<10)return 'You need 10 CSC to share.';
+  s.b[i]-=10;s.b[1-i]+=10;note=name[i]+' → '+name[1-i]+' · 10';
+ }else{
+  if(s.earned[i]+v>150)return 'Daily limit reached. Advance one day to earn more.';
+  if(s.b[i]+v<0)return 'You need '+(-v-s.b[i])+' more CSC.';
+  s.b[i]+=v;if(v>0)s.earned[i]+=v;
+  note+=' '+(v>0?'+':'')+v;
+ }
+ s.log.unshift('Day '+s.day+' / '+note);return note;
+}
+let state=initial();
+function draw(msg){
+ const i=el('who').selectedIndex;
+ el('status').textContent=msg||'Ready for a purchase.';
+ el('meter').textContent=state.earned[i]+' of 150 CSC earned today';
+ el('bar').value=state.earned[i];
+ el('share').textContent='Send 10 CSC to '+(i?'Alice':'Bob');
+ el('total').textContent=state.b[0]+state.b[1];
+ el('day').textContent='Day '+state.day;
+ el('balances').textContent='Alice · '+state.b[0]+' CSC   /   Bob · '+state.b[1]+' CSC';
+ el('log').replaceChildren(...(state.log.length?state.log:['No transactions yet.']).map(t=>{let l=document.createElement('li');l.textContent=t;return l}));
+}
+el('who').onchange=()=>draw();
+el('reset').onclick=()=>{state=initial();el('who').selectedIndex=0;draw()};
+document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>draw(act(state,el('who').selectedIndex,btn.dataset.action)));
+draw();
+</script></html>
